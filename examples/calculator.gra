@@ -1,0 +1,31 @@
+# gra calculator
+
+str, op
+int, (a, b, result)
+
+print, gra calculator
+print, choose: + - * /
+
+ask, enter operator > op
+ask, enter first number > a
+ask, enter second number > b
+
+if, op = +
+    result = a + b
+    print, result is result
+
+else if, op = -
+    result = a - b
+    print, result is result
+
+else if, op = *
+    result = a * b
+    print, result is result
+
+else if, op = /
+    result = a / b
+    print, result is result
+
+else,
+    print, invalid operator
+end,

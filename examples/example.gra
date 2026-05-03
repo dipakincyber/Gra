@@ -1,0 +1,52 @@
+# ─────────────────────────────────────
+#   Gra Language — example program
+#   by Dipak
+# ─────────────────────────────────────
+
+# Basic print
+print, welcome to gra language
+
+# String variable
+str, name
+name = dipak
+print, hello name!
+
+# Integer variables using Gra number words
+int, (a, b, c)
+a = zegra
+b = dugra
+c = ekgra
+
+# If / else if / else
+if, a > b
+    print, a is greater than b
+else if, a > c
+    print, a is greater than c
+else,
+    print, a is not the greatest
+end,
+
+# Using Gra symbols directly
+int, (x, y)
+x = △
+y = △≡
+print, value of y is:
+print, y
+
+# Arithmetic
+int, result
+result = x + y
+print, x plus y equals result
+
+# Repeat loop using a Gra number word
+repeat, tigra
+    print, looping in gra!
+end,
+
+# Raw literal — will NOT be evaluated
+print, |- name = dipak
+
+# Bigger number with Gra words
+int, score
+score = ekzeg
+print, score is score

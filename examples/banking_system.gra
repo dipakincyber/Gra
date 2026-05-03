@@ -1,0 +1,53 @@
+# gra banking system
+
+str, owner
+float, balance
+
+owner = dipak
+balance = 5000
+
+make, showBalance ()
+
+    print, -------------------
+    print, owner
+    print, balance
+    print, -------------------
+
+end,
+
+make, deposit (amount)
+
+    balance = balance + amount
+
+    print, deposited
+    print, amount
+    print, balance
+
+end,
+
+make, withdraw (amount)
+
+    if, amount > balance
+        print, insufficient balance
+
+    else,
+
+        balance = balance - amount
+
+        print, withdrawn
+        print, amount
+        print, balance
+
+    end,
+
+end,
+
+print, welcome to gra bank
+
+call, showBalance ()
+
+call, deposit (2500)
+
+call, withdraw (1200)
+
+call, showBalance ()
