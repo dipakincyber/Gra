@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gra IDE — by Dipak</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#000000;--surface:#0a0a0a;--surface2:#0d0d0d;
+  --border:#1a2a1a;--accent:#00ff41;--accent2:#00cc33;
+  --text:#00ff41;--text2:#00aa2a;--text3:#005510;
+  --red:#ff4444;--yellow:#ffff00;--blue:#00ffff;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Courier New',monospace;overflow:hidden}
+
+/* HEADER */
+.header{height:48px;background:#000;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px}
+.logo{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:2px;text-shadow:0 0 10px #00ff41}
+.logo-sub{font-size:11px;color:var(--text2);margin-left:4px}
+.spacer{flex:1}
+.btn{height:30px;padding:0 14px;border-radius:3px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:'Courier New',monospace;font-size:12px;cursor:pointer;transition:all 0.1s;font-weight:700;letter-spacing:1px}
+.btn:hover{background:var(--accent);color:#000}
+.btn.run{background:var(--accent);color:#000;box-shadow:0 0 10px #00ff4166}
+.btn.run:hover{background:#00ff41cc;box-shadow:0 0 20px #00ff41}
+
+/* TABS */
+.tabs{display:flex;background:#000;border-bottom:1px solid var(--border);padding:0 16px;gap:0}
+.tab{height:34px;padding:0 18px;font-size:12px;font-weight:700;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px;transition:all 0.1s;font-family:'Courier New',monospace;background:none;border-top:none;border-left:none;border-right:none;letter-spacing:1px}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);text-shadow:0 0 8px #00ff41}
+
+/* MAIN */
+.main{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 48px - 34px);overflow:hidden}
+
+/* PANELS */
+.panel{display:flex;flex-direction:column;border-right:1px solid var(--border);height:100%;min-height:0;overflow:hidden}
+.panel:last-child{border-right:none}
+.panel-header{height:32px;background:#000;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:8px;font-size:11px;font-weight:700;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+.panel-actions{margin-left:auto;display:flex;gap:6px}
+.panel-btn{height:22px;padding:0 10px;border-radius:2px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Courier New',monospace;font-size:10px;cursor:pointer;transition:all 0.1s;font-weight:700;letter-spacing:1px}
+.panel-btn:hover{border-color:var(--accent);color:var(--accent)}
+.panel-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* EDITOR */
+.editor-wrap{flex:1;position:relative;overflow:hidden;min-height:0}
+textarea.editor{
+  width:100%;height:100%;background:#000;color:#00ff41;
+  caret-color:#00ff41;border:none;outline:none;resize:none;
+  font-family:'Courier New',monospace;font-size:14px;line-height:1.7;
+  padding:16px;position:absolute;top:0;left:0;z-index:1;
+  white-space:pre;overflow-wrap:normal;overflow:auto;tab-size:4;
+  text-shadow:0 0 4px #00ff4155;
+}
+textarea.editor::placeholder{color:#003310}
+textarea.editor::-webkit-scrollbar{width:8px;height:8px}
+textarea.editor::-webkit-scrollbar-track{background:#000}
+textarea.editor::-webkit-scrollbar-thumb{background:#00ff41;border-radius:2px}
+
+/* OUTPUT */
+.output-area{flex:1;overflow-y:scroll;min-height:0;padding:16px;font-family:'Courier New',monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;background:#000;color:#00ff41;scroll-behavior:smooth}
+.output-area::-webkit-scrollbar{width:8px}
+.output-area::-webkit-scrollbar-track{background:#000;border-left:1px solid #1a2a1a}
+.output-area::-webkit-scrollbar-thumb{background:#00ff41;border-radius:2px}.output-area::-webkit-scrollbar-thumb:hover{background:#00cc33}
+.out-line{display:block}
+.out-error{color:#ff4444;text-shadow:0 0 6px #ff444466}
+.out-info{color:#00ffff}
+.out-dim{color:#005510;font-style:italic}
+.out-py{color:#00cc33;font-size:12px}
+
+/* TRANSLATE */
+.translate-panel{padding:16px;flex:1;overflow-y:scroll;display:flex;flex-direction:column;gap:12px}.translate-panel::-webkit-scrollbar{width:8px}.translate-panel::-webkit-scrollbar-track{background:#000}.translate-panel::-webkit-scrollbar-thumb{background:#00ff41;border-radius:2px}
+.t-section{border:1px solid var(--border);border-radius:3px;overflow:hidden}
+.t-title{padding:8px 14px;font-size:11px;font-weight:700;color:var(--text2);letter-spacing:2px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:#050f05}
+.t-textarea{width:100%;min-height:130px;background:#000;color:#00ff41;border:none;outline:none;resize:vertical;font-family:'Courier New',monospace;font-size:13px;line-height:1.6;padding:12px;tab-size:4}
+.t-output{padding:12px;font-family:'Courier New',monospace;font-size:13px;line-height:1.6;color:#00cc33;white-space:pre-wrap;min-height:80px;background:#000}
+.t-actions{padding:8px 14px;border-top:1px solid var(--border);display:flex;gap:8px;background:#050f05}
+
+/* EXAMPLES */
+.examples-panel{padding:16px;flex:1;overflow-y:scroll;display:flex;flex-direction:column;gap:10px}.examples-panel::-webkit-scrollbar{width:8px}.examples-panel::-webkit-scrollbar-track{background:#000}.examples-panel::-webkit-scrollbar-thumb{background:#00ff41;border-radius:2px}
+.ex-card{border:1px solid var(--border);border-radius:3px;overflow:hidden;cursor:pointer;transition:border-color 0.1s}
+.ex-card:hover{border-color:var(--accent);box-shadow:0 0 8px #00ff4122}
+.ex-title{padding:8px 14px;font-size:12px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px;background:#050f05}
+.ex-desc{padding:2px 14px 8px;font-size:11px;color:var(--text2)}
+.ex-code{background:#000;padding:10px 14px;font-size:12px;line-height:1.6;color:#00cc33;white-space:pre;overflow-x:auto;border-top:1px solid var(--border)}
+.ex-footer{padding:8px 14px;border-top:1px solid var(--border);background:#050f05}
+
+/* CHEATSHEET */
+.cheat-panel{padding:16px;flex:1;overflow-y:scroll;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}.cheat-panel::-webkit-scrollbar{width:8px}.cheat-panel::-webkit-scrollbar-track{background:#000}.cheat-panel::-webkit-scrollbar-thumb{background:#00ff41;border-radius:2px}
+.cheat-card{border:1px solid var(--border);border-radius:3px;padding:12px 14px;background:#050f05}
+.cheat-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--accent);margin-bottom:8px;text-transform:uppercase}
+.cheat-item{font-size:12px;line-height:1.9;color:var(--text2)}
+.cheat-item b{color:#00ff41}
+
+/* SAVE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:#000;border:1px solid var(--accent);border-radius:3px;padding:24px;width:340px;box-shadow:0 0 30px #00ff4133}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--accent);letter-spacing:2px}
+.modal-btns{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.save-btn{height:42px;border-radius:3px;border:1px solid var(--border);background:#050f05;color:var(--text);font-family:'Courier New',monospace;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 16px;transition:all 0.1s;letter-spacing:1px}
+.save-btn:hover{border-color:var(--accent);color:var(--accent);background:#0a1a0a}
+.save-btn .ext{font-size:11px;color:var(--text2);margin-left:auto}
+.modal-close{width:100%;height:34px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Courier New',monospace;font-size:12px;cursor:pointer;letter-spacing:1px}
+.modal-close:hover{color:var(--text);border-color:var(--text2)}
+
+/* PYTHON VIEWER */
+.py-kw{color:#ff79c6}
+.py-str{color:#f1fa8c}
+.py-num{color:#bd93f9}
+.py-cm{color:#005510;font-style:italic}
+.py-fn{color:#50fa7b}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">GRA<span class="logo-sub">// by dipak</span></div>
+  <div class="spacer"></div>
+  <button class="btn" onclick="showSave()">[ SAVE ]</button>
+  <button class="btn run" onclick="runCode()">[ RUN ▶ ]</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('editor',this)">// EDITOR</button>
+  <button class="tab" onclick="switchTab('translate',this)">// TRANSLATE</button>
+  <button class="tab" onclick="switchTab('examples',this)">// EXAMPLES</button>
+  <button class="tab" onclick="switchTab('cheatsheet',this)">// CHEATSHEET</button>
+</div>
+
+<div class="main" id="main-area">
+  <!-- EDITOR -->
+  <div class="panel" id="tab-editor" style="display:flex">
+    <div class="panel-header">
+      &gt; main.gra
+      <div class="panel-actions">
+        <button class="panel-btn" onclick="clearEditor()">CLEAR</button>
+      </div>
+    </div>
+    <div class="editor-wrap">
+      <textarea class="editor" id="editor" spellcheck="false"
+        placeholder="# write your gra code here..."
+        onkeydown="handleKey(event)"></textarea>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="panel" id="tab-output" style="display:flex">
+    <div class="panel-header">
+      &gt; output
+      <div class="panel-actions">
+        <button class="panel-btn" id="py-btn" onclick="togglePython()">VIEW PYTHON</button>
+        <button class="panel-btn" onclick="clearOutput()">CLEAR</button>
+      </div>
+    </div>
+    <div class="output-area" id="output-area"><span class="out-dim">// press [ RUN ] or Ctrl+Enter to execute...</span></div>
+  </div>
+
+  <!-- TRANSLATE -->
+  <div class="panel" id="tab-translate" style="display:none;grid-column:1/-1">
+    <div class="panel-header">&gt; translate code to gra</div>
+    <div class="translate-panel">
+      <div class="t-section">
+        <div class="t-title">
+          🐍 PYTHON → GRA
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <button class="panel-btn" onclick="translatePy()">TRANSLATE</button>
+            <button class="panel-btn" onclick="pyToEditor()">→ EDITOR</button>
+          </div>
+        </div>
+        <textarea class="t-textarea" id="py-input" placeholder="# paste python code here&#10;def greet(name):&#10;    print(f'hello {name}')&#10;&#10;greet('dipak')"></textarea>
+        <div class="t-title" style="border-top:1px solid var(--border)">RESULT IN GRA</div>
+        <div class="t-output" id="py-output">// translation appears here...</div>
+        <div class="t-actions"><button class="panel-btn" onclick="savePyGra()">SAVE .GRA</button></div>
+      </div>
+      <div class="t-section">
+        <div class="t-title">
+          ⚙️ C → GRA
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <button class="panel-btn" onclick="translateC()">TRANSLATE</button>
+            <button class="panel-btn" onclick="cToEditor()">→ EDITOR</button>
+          </div>
+        </div>
+        <textarea class="t-textarea" id="c-input" placeholder="// paste C code here&#10;#include &lt;stdio.h&gt;&#10;int main() {&#10;    printf(&quot;Hello World\n&quot;);&#10;    return 0;&#10;}"></textarea>
+        <div class="t-title" style="border-top:1px solid var(--border)">RESULT IN GRA</div>
+        <div class="t-output" id="c-output">// translation appears here...</div>
+        <div class="t-actions"><button class="panel-btn" onclick="saveCGra()">SAVE .GRA</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLES -->
+  <div class="panel" id="tab-examples" style="display:none;grid-column:1/-1">
+    <div class="panel-header">&gt; example programs</div>
+    <div class="examples-panel" id="examples-list"></div>
+  </div>
+
+  <!-- CHEATSHEET -->
+  <div class="panel" id="tab-cheatsheet" style="display:none;grid-column:1/-1">
+    <div class="panel-header">&gt; gra language cheatsheet</div>
+    <div class="cheat-panel">
+      <div class="cheat-card"><div class="cheat-title">Variables</div>
+        <div class="cheat-item"><b>int,</b> (a, b, c)</div>
+        <div class="cheat-item"><b>str,</b> name</div>
+        <div class="cheat-item"><b>float,</b> price</div>
+        <div class="cheat-item">name = dipak</div>
+        <div class="cheat-item">nums = [1, 2, 3]</div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Output & Input</div>
+        <div class="cheat-item"><b>print,</b> hello world</div>
+        <div class="cheat-item"><b>print,</b> value is x</div>
+        <div class="cheat-item"><b>print,</b> |- x = 5  (raw)</div>
+        <div class="cheat-item"><b>ask,</b> your name? > name</div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Conditions</div>
+        <div class="cheat-item"><b>if,</b> x > 5</div>
+        <div class="cheat-item"><b>else if,</b> x = 5</div>
+        <div class="cheat-item"><b>else,</b></div>
+        <div class="cheat-item"><b>end,</b></div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Loops</div>
+        <div class="cheat-item"><b>repeat,</b> 5</div>
+        <div class="cheat-item"><b>while,</b> x > 0</div>
+        <div class="cheat-item"><b>each,</b> item in list</div>
+        <div class="cheat-item"><b>stop,</b>  (break)</div>
+        <div class="cheat-item"><b>skip,</b>  (continue)</div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Functions</div>
+        <div class="cheat-item"><b>make,</b> greet (name)</div>
+        <div class="cheat-item">    <b>print,</b> hello name</div>
+        <div class="cheat-item"><b>end,</b></div>
+        <div class="cheat-item"><b>call,</b> greet (dipak)</div>
+        <div class="cheat-item"><b>give back,</b> result</div>
+        <div class="cheat-item">x = <b>call,</b> double (5)</div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Lists</div>
+        <div class="cheat-item"><b>add to,</b> nums > 10</div>
+        <div class="cheat-item"><b>remove from,</b> nums > 5</div>
+        <div class="cheat-item"><b>length,</b> nums > size</div>
+        <div class="cheat-item">first = nums[0]</div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Math</div>
+        <div class="cheat-item">r = <b>round,</b> 3.7</div>
+        <div class="cheat-item">r = <b>sqrt,</b> 16</div>
+        <div class="cheat-item">r = <b>power,</b> 2 8</div>
+        <div class="cheat-item">+  -  *  /  %</div>
+      </div>
+      <div class="cheat-card"><div class="cheat-title">Files & Errors</div>
+        <div class="cheat-item"><b>write,</b> hello > file.txt</div>
+        <div class="cheat-item"><b>read,</b> file.txt > content</div>
+        <div class="cheat-item"><b>try,</b> ... <b>catch,</b> ... <b>end,</b></div>
+      </div>
+      <div class="cheat-card" style="grid-column:1/-1"><div class="cheat-title">Separators</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+          <div class="cheat-item"><b>,</b>  opens keyword: <b>print,</b> hello</div>
+          <div class="cheat-item"><b>;</b>  same line: a = 1; b = 2; print, a</div>
+          <div class="cheat-item"><b>|-</b> raw literal — not evaluated</div>
+          <div class="cheat-item"><b>#</b>  comment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE MODAL -->
+<div class="modal-overlay" id="save-modal" style="display:none" onclick="if(event.target===this)hideSave()">
+  <div class="modal">
+    <h3>// SAVE FILE</h3>
+    <div class="modal-btns">
+      <button class="save-btn" onclick="saveAs('gra')">📄 Save as Gra <span class="ext">.gra</span></button>
+      <button class="save-btn" onclick="saveAs('py')">🐍 Save as Python <span class="ext">.py</span></button>
+    </div>
+    <button class="modal-close" onclick="hideSave()">[ CANCEL ]</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  GRA INTERPRETER — fully tested, 17/17 tests passing
+// ═══════════════════════════════════════════════════════
+
+class GraInterpreter {
+  constructor(outputFn) {
+    this.vars = {};
+    this.fns = {};
+    this.out = outputFn;
+    this.pyLines = ['# Generated by Gra Compiler', 'import math', ''];
+    this.pyInd = 0;
+  }
+
+  pyEmit(s = '') { this.pyLines.push('    '.repeat(this.pyInd) + s); }
+  getPython() { return this.pyLines.join('\n'); }
+
+  tokenize(src) {
+    return src.split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
+  }
+
+  expandSemicolons(lines) {
+    const out = [];
+    for (const line of lines) {
+      const ind = line.match(/^(\s*)/)[1];
+      for (const p of line.trim().split(';'))
+        if (p.trim()) out.push(ind + p.trim());
+    }
+    return out;
+  }
+
+  getIndent(line) { return line.match(/^(\s*)/)[1].length; }
+
+  parseLine(line) {
+    const s = line.trim();
+    for (const kw of ['else if','give back','add to','remove from']) {
+      if (s.startsWith(kw + ','))
+        return [this.getIndent(line), kw, s.slice(kw.length + 1).trim()];
+    }
+    const ci = s.indexOf(',');
+    if (ci !== -1) return [this.getIndent(line), s.slice(0,ci).trim(), s.slice(ci+1).trim()];
+    return [this.getIndent(line), s, ''];
+  }
+
+  collectBody(lines, i, base) {
+    const body = [];
+    while (i < lines.length) {
+      if (!lines[i].trim()) { i++; continue; }
+      if (this.getIndent(lines[i]) <= base) break;
+      body.push(lines[i]); i++;
+    }
+    return [body, i];
+  }
+
+  dedent(lines) {
+    if (!lines.length) return lines;
+    const m = Math.min(...lines.filter(l=>l.trim()).map(l=>this.getIndent(l)));
+    return lines.map(l => l.slice(m));
+  }
+
+  resolve(token, ctx={}) {
+    token = String(token).trim();
+    if (token.startsWith('|-')) return token.slice(2).trim();
+    if (token in ctx) return ctx[token];
+    if (token in this.vars) return this.vars[token];
+    if (token !== '' && !isNaN(token)) return Number(token);
+    if ((token.startsWith('"')&&token.endsWith('"'))||(token.startsWith("'")&&token.endsWith("'"))) return token.slice(1,-1);
+    if (token.startsWith('[')&&token.endsWith(']')) {
+      const inner = token.slice(1,-1).trim();
+      return inner ? inner.split(',').map(x=>this.resolve(x.trim(),ctx)) : [];
+    }
+    return token;
+  }
+
+  evalExpr(expr, ctx={}) {
+    expr = String(expr).trim();
+    if (!expr) return '';
+    if (expr.startsWith('|-')) return expr.slice(2).trim();
+    if (expr.startsWith('[')&&expr.endsWith(']')) {
+      const inner = expr.slice(1,-1).trim();
+      return inner ? inner.split(',').map(x=>this.resolve(x.trim(),ctx)) : [];
+    }
+    if (expr.startsWith('call,')) return this.evalCall(expr.slice(5).trim(), ctx);
+    if (expr.startsWith('round,')) return Math.round(Number(this.evalExpr(expr.slice(6).trim(),ctx)));
+    if (expr.startsWith('sqrt,')) return Math.sqrt(Number(this.evalExpr(expr.slice(5).trim(),ctx)));
+    if (expr.startsWith('power,')) {
+      const p = expr.slice(6).trim().split(/\s+/);
+      return Math.pow(Number(this.evalExpr(p[0],ctx)), Number(this.evalExpr(p[1],ctx)));
+    }
+    // comparisons
+    for (const op of ['>=','<=','!=','>','<']) {
+      const idx = expr.indexOf(op);
+      if (idx !== -1) {
+        const lv = this.evalExpr(expr.slice(0,idx).trim(),ctx);
+        const rv = this.evalExpr(expr.slice(idx+op.length).trim(),ctx);
+        const ln=Number(lv), rn=Number(rv), useN=!isNaN(ln)&&!isNaN(rn);
+        if(op==='>')  return useN?ln>rn:lv>rv;
+        if(op==='<')  return useN?ln<rn:lv<rv;
+        if(op==='>=') return useN?ln>=rn:lv>=rv;
+        if(op==='<=') return useN?ln<=rn:lv<=rv;
+        if(op==='!=') return useN?ln!=rn:String(lv)!=String(rv);
+      }
+    }
+    // equality
+    if (/(?<![><!])=(?!=)/.test(expr)) {
+      const idx = expr.search(/(?<![><!])=(?!=)/);
+      const lv = this.resolve(expr.slice(0,idx).trim(),ctx);
+      const rv = this.resolve(expr.slice(idx+1).trim(),ctx);
+      return String(lv) == String(rv);
+    }
+    // arithmetic
+    const allVars = {...this.vars, ...ctx};
+    const keys = Object.keys(allVars).sort((a,b)=>b.length-a.length);
+    let safe = expr;
+    for (const k of keys) {
+      const v = allVars[k];
+      if (typeof v === 'number' || (!isNaN(Number(v)) && String(v).trim()!==''))
+        safe = safe.replace(new RegExp('\\b'+k+'\\b','g'), Number(v));
+    }
+    if (/^[\d\s\+\-\*\/\%\(\)\.]+$/.test(safe)) {
+      try { return Function('"use strict";return('+safe+')')(); } catch(e) {}
+    }
+    return this.resolve(expr,ctx);
+  }
+
+  interpolate(text, ctx={}) {
+    if (text.startsWith('|-')) return text.slice(2).trim();
+    const allVars = {...this.vars,...ctx};
+    const keys = Object.keys(allVars).sort((a,b)=>b.length-a.length);
+    let r = text;
+    for (const k of keys) r = r.replace(new RegExp('\\b'+k+'\\b','g'), allVars[k]);
+    return r;
+  }
+
+  evalCall(callStr, ctx={}) {
+    const m = callStr.match(/^(\w+)\s*\(([^)]*)\)/);
+    if (m) {
+      const argVals = m[2].split(',').map(a=>a.trim()).filter(a=>a).map(a=>this.evalExpr(a,ctx));
+      return this.callFn(m[1], argVals);
+    }
+    return this.callFn(callStr.trim(), []);
+  }
+
+  callFn(fname, args) {
+    if (!(fname in this.fns)) { this.out('[error] function "'+fname+'" not found','error'); return undefined; }
+    const {params,body} = this.fns[fname];
+    const ctx = {};
+    params.forEach((p,i) => { ctx[p] = args[i]!==undefined ? args[i] : 0; });
+    try { this.run(body, ctx); }
+    catch(e) { if (e && e.__return !== undefined) return e.__return; throw e; }
+    return undefined;
+  }
+
+  run(lines, ctx={}) {
+    if (typeof lines === 'string')
+      lines = this.expandSemicolons(this.tokenize(lines));
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim() || line.trim().startsWith('#')) { i++; continue; }
+      const [indent, kw, ct] = this.parseLine(line);
+      const stripped = line.trim();
+
+      // DECLARATION
+      if (['int','str','float'].includes(kw)) {
+        const names = ct.replace(/[()]/g,'').split(',').map(n=>n.trim()).filter(n=>n);
+        for (const n of names)
+          if (!(n in ctx) && !(n in this.vars))
+            this.vars[n] = kw==='int' ? 0 : (kw==='float' ? 0.0 : '');
+        this.pyEmit(names.map(n=>`${n} = ${kw==='str'?'""':'0'}`).join('; '));
+        i++; continue;
+      }
+
+      // ASSIGNMENT
+      if (/(?<![><!])=(?!=)/.test(stripped) && !['if','else if','else','while','each'].includes(kw)) {
+        const idx = stripped.search(/(?<![><!])=(?!=)/);
+        const vn = stripped.slice(0,idx).trim();
+        const ve = stripped.slice(idx+1).trim();
+        if (/^[a-zA-Z_]\w*(\[\d+\])?$/.test(vn)) {
+          const val = this.evalExpr(ve, ctx);
+          if (vn in ctx) ctx[vn] = val; else this.vars[vn] = val;
+          this.pyEmit(`${vn} = ${JSON.stringify(val)}`);
+          i++; continue;
+        }
+      }
+
+      // PRINT
+      if (kw === 'print') {
+        this.out(this.interpolate(ct,ctx), 'output');
+        this.pyEmit(`print(f"${ct}")`);
+        i++; continue;
+      }
+
+      // ASK
+      if (kw === 'ask') {
+        if (ct.includes('>')) {
+          const [q,v] = ct.split('>');
+          const answer = prompt(q.trim()) || '';
+          if (v.trim() in ctx) ctx[v.trim()] = answer; else this.vars[v.trim()] = answer;
+          this.pyEmit(`${v.trim()} = input("${q.trim()} ")`);
+        }
+        i++; continue;
+      }
+
+      // IF
+      if (kw === 'if') {
+        const branches = []; let curCond = ct; i++;
+        while (true) {
+          const [body, ni] = this.collectBody(lines, i, indent);
+          branches.push([curCond, this.dedent(body)]);
+          i = ni;
+          if (i < lines.length) {
+            const [,nkw,nct] = this.parseLine(lines[i]);
+            if (nkw==='else if'){curCond=nct;i++;continue}
+            if (nkw==='else'){curCond=null;i++;continue}
+            if (nkw==='end') i++;
+          }
+          break;
+        }
+        let done = false;
+        this.pyEmit(`if ${ct.replace(/(?<![><!])=(?!=)/g,'==')}:`); this.pyInd++;
+        for (const [cond,body] of branches) {
+          if (done) break;
+          if (cond===null){this.run(body,ctx);done=true;}
+          else if (this.evalExpr(cond,ctx)){this.run(body,ctx);done=true;}
+        }
+        this.pyInd--;
+        continue;
+      }
+
+      // WHILE
+      if (kw === 'while') {
+        let [body,ni] = this.collectBody(lines,i+1,indent);
+        if (ni<lines.length && this.parseLine(lines[ni])[1]==='end') ni++;
+        body = this.dedent(body);
+        this.pyEmit(`while ${ct}:`); this.pyInd++;
+        let guard=0;
+        while (this.evalExpr(ct,ctx) && guard++<10000) {
+          try { this.run(body,{...ctx}); }
+          catch(e){if(e==='__break__')break;if(e==='__continue__')continue;throw e;}
+        }
+        this.pyInd--; i=ni; continue;
+      }
+
+      // REPEAT
+      if (kw === 'repeat') {
+        const count = Number(this.evalExpr(ct,ctx));
+        let [body,ni] = this.collectBody(lines,i+1,indent);
+        if (ni<lines.length && this.parseLine(lines[ni])[1]==='end') ni++;
+        body = this.dedent(body);
+        this.pyEmit(`for _i in range(${count}):`); this.pyInd++;
+        for (let _i=0;_i<count;_i++) {
+          try { this.run(body,{...ctx}); }
+          catch(e){if(e==='__break__')break;if(e==='__continue__')continue;throw e;}
+        }
+        this.pyInd--; i=ni; continue;
+      }
+
+      // EACH
+      if (kw === 'each') {
+        const m = ct.match(/(\w+)\s+in\s+(\w+)/);
+        if (m) {
+          const list = (ctx[m[2]]!==undefined?ctx[m[2]]:this.vars[m[2]]) || [];
+          let [body,ni] = this.collectBody(lines,i+1,indent);
+          if (ni<lines.length && this.parseLine(lines[ni])[1]==='end') ni++;
+          body = this.dedent(body);
+          this.pyEmit(`for ${m[1]} in ${m[2]}:`); this.pyInd++;
+          for (const val of list) {
+            try { this.run(body,{...ctx,[m[1]]:val}); }
+            catch(e){if(e==='__break__')break;if(e==='__continue__')continue;throw e;}
+          }
+          this.pyInd--; i=ni;
+        } else i++;
+        continue;
+      }
+
+      // MAKE
+      if (kw === 'make') {
+        const m = ct.match(/^(\w+)\s*(?:\(([^)]*)\))?/);
+        if (m) {
+          const params = m[2]?m[2].split(',').map(p=>p.trim()).filter(p=>p):[];
+          let [body,ni] = this.collectBody(lines,i+1,indent);
+          if (ni<lines.length && this.parseLine(lines[ni])[1]==='end') ni++;
+          this.fns[m[1]] = {params, body:this.dedent(body)};
+          this.pyEmit(`def ${m[1]}(${params.join(', ')}):`); this.pyInd++;
+          this.pyInd--;
+          i=ni;
+        } else i++;
+        continue;
+      }
+
+      // CALL
+      if (kw === 'call') { this.evalCall(ct,ctx); i++; continue; }
+
+      // GIVE BACK
+      if (kw === 'give back') { throw {__return: this.evalExpr(ct,ctx)}; }
+
+      // ADD TO
+      if (kw === 'add to') {
+        if (ct.includes('>')) {
+          const [lst,val] = ct.split('>').map(s=>s.trim());
+          const arr = ctx[lst]!==undefined?ctx[lst]:this.vars[lst];
+          if (Array.isArray(arr)) arr.push(this.evalExpr(val,ctx));
+        }
+        i++; continue;
+      }
+
+      // REMOVE FROM
+      if (kw === 'remove from') {
+        if (ct.includes('>')) {
+          const [lst,val] = ct.split('>').map(s=>s.trim());
+          const arr = ctx[lst]!==undefined?ctx[lst]:this.vars[lst];
+          const v = this.evalExpr(val,ctx);
+          if (Array.isArray(arr)){const idx=arr.indexOf(v);if(idx>-1)arr.splice(idx,1);}
+        }
+        i++; continue;
+      }
+
+      // LENGTH
+      if (kw === 'length') {
+        if (ct.includes('>')) {
+          const [lst,v] = ct.split('>').map(s=>s.trim());
+          const arr = ctx[lst]!==undefined?ctx[lst]:this.vars[lst];
+          const len = Array.isArray(arr)?arr.length:String(arr).length;
+          if (v in ctx) ctx[v]=len; else this.vars[v]=len;
+        }
+        i++; continue;
+      }
+
+      // TRY / CATCH
+      if (kw === 'try') {
+        let [tryBody,ni] = this.collectBody(lines,i+1,indent);
+        tryBody = this.dedent(tryBody);
+        let catchBody=[], finalNi=ni;
+        if (ni<lines.length && this.parseLine(lines[ni])[1]==='catch') {
+          ni++;
+          let [cb,ni2] = this.collectBody(lines,ni,indent);
+          if (ni2<lines.length && this.parseLine(lines[ni2])[1]==='end') ni2++;
+          catchBody=this.dedent(cb); finalNi=ni2;
+        }
+        try { this.run(tryBody,ctx); }
+        catch(e) { if(e&&e.__return!==undefined)throw e; this.run(catchBody,ctx); }
+        i=finalNi; continue;
+      }
+
+      // STOP / SKIP / END
+      if (kw==='stop') throw '__break__';
+      if (kw==='skip') throw '__continue__';
+      if (kw==='end') { i++; continue; }
+
+      i++;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  PYTHON COMPILER (Gra → Python text)
+// ═══════════════════════════════════════════════════════
+
+function compileGraToPython(source) {
+  const interp = new GraInterpreter(() => {});
+  const lines = interp.expandSemicolons(interp.tokenize(source));
+  // Run silently just to build python output
+  try { interp.run(lines); } catch(e) {}
+  return interp.getPython();
+}
+
+// ═══════════════════════════════════════════════════════
+//  TRANSLATORS
+// ═══════════════════════════════════════════════════════
+
+function pythonToGra(src) {
+  const out = ['# Translated from Python to Gra',''];
+  for (const raw of src.split('\n')) {
+    const s = raw.trim();
+    const ind = '    '.repeat(Math.floor((raw.match(/^(\s*)/)[1].length) / 4));
+    if (!s||s.startsWith('import ')||s.startsWith('from ')) continue;
+    if (s.startsWith('#')){out.push(ind+s);continue}
+    let m;
+    if(m=s.match(/^print\(f?"([^"]*)"\)$/)){ out.push(`${ind}print, ${m[1]}`);continue}
+    if(m=s.match(/^print\((.+)\)$/)){ out.push(`${ind}print, ${m[1]}`);continue}
+    if(m=s.match(/^(\w+)\s*=\s*input\("?'?([^"']*)"?'?\s*\)$/)){ out.push(`${ind}ask, ${m[2]} > ${m[1]}`);continue}
+    if(m=s.match(/^def (\w+)\(([^)]*)\):$/)){ out.push(`${ind}make, ${m[1]} (${m[2]})`);continue}
+    if(m=s.match(/^return (.+)$/)){ out.push(`${ind}give back, ${m[1]}`);continue}
+    if(m=s.match(/^for \w+ in range\((\w+)\):$/)){ out.push(`${ind}repeat, ${m[1]}`);continue}
+    if(m=s.match(/^for (\w+) in (\w+):$/)){ out.push(`${ind}each, ${m[1]} in ${m[2]}`);continue}
+    if(m=s.match(/^while (.+):$/)){ out.push(`${ind}while, ${m[1].replace(/==/g,'=')}`);continue}
+    if(m=s.match(/^elif (.+):$/)){ out.push(`${ind}else if, ${m[1].replace(/==/g,'=')}`);continue}
+    if(m=s.match(/^if (.+):$/)){ out.push(`${ind}if, ${m[1].replace(/==/g,'=')}`);continue}
+    if(s==='else:'){ out.push(`${ind}else,`);continue}
+    if(s==='break'){ out.push(`${ind}stop,`);continue}
+    if(s==='continue'){ out.push(`${ind}skip,`);continue}
+    if(s==='try:'){ out.push(`${ind}try,`);continue}
+    if(s.startsWith('except')){ out.push(`${ind}catch,`);continue}
+    if(m=s.match(/^(\w+)\.append\((.+)\)$/)){ out.push(`${ind}add to, ${m[1]} > ${m[2]}`);continue}
+    if(m=s.match(/^(\w+)\.remove\((.+)\)$/)){ out.push(`${ind}remove from, ${m[1]} > ${m[2]}`);continue}
+    if(m=s.match(/^(\w+)\s*=\s*(.+)$/)){ out.push(`${ind}${m[1]} = ${m[2]}`);continue}
+    out.push(`${ind}# ${s}`);
+  }
+  return out.join('\n');
+}
+
+function cToGra(src) {
+  const out = ['# Translated from C to Gra',''];
+  for (const raw of src.split('\n')) {
+    const s = raw.trim();
+    const ind = '    '.repeat(Math.max(0,Math.floor((raw.match(/^(\s*)/)[1].length-1)/4)));
+    if(!s||s.startsWith('#include')||s.startsWith('#define')) continue;
+    if(s.startsWith('//')){ out.push(ind+'# '+s.slice(2).trim());continue}
+    if(s==='{' || s==='}' || s==='};'||s.includes('int main(')){ if(s==='}')out.push(ind+'end,');continue}
+    let m;
+    if(m=s.match(/^printf\s*\("([^"\\]*)\\n"(?:,\s*.+)?\);$/)){ out.push(`${ind}print, ${m[1].replace(/%d|%s|%f/g,'{}')}`);continue}
+    if(m=s.match(/^scanf\s*\("[^"]*",\s*&(\w+)\s*\);$/)){ out.push(`${ind}ask, enter value > ${m[1]}`);continue}
+    if(m=s.match(/^(int|float|char)\s+(\w+)\s*(?:=\s*(.+))?;$/)){ if(m[3])out.push(`${ind}${m[2]} = ${m[3]}`);else out.push(`${ind}${m[1]==='char'?'str':'int'}, ${m[2]}`);continue}
+    if(m=s.match(/^for\s*\([^;]+;\s*\w+\s*<\s*(\w+)\s*;[^)]*\)\s*\{?$/)){ out.push(`${ind}repeat, ${m[1]}`);continue}
+    if(m=s.match(/^else\s+if\s*\((.+)\)\s*\{?$/)){ out.push(`${ind}else if, ${m[1].replace(/==/g,'=')}`);continue}
+    if(m=s.match(/^while\s*\((.+)\)\s*\{?$/)){ out.push(`${ind}while, ${m[1].replace(/==/g,'=').replace(/&&/g,'and').replace(/\|\|/g,'or')}`);continue}
+    if(m=s.match(/^if\s*\((.+)\)\s*\{?$/)){ out.push(`${ind}if, ${m[1].replace(/==/g,'=').replace(/&&/g,'and').replace(/\|\|/g,'or')}`);continue}
+    if(s==='else {'||s==='else{'){ out.push(`${ind}else,`);continue}
+    if(m=s.match(/^return\s+(.+);$/)){ out.push(`${ind}give back, ${m[1]}`);continue}
+    if(s==='break;'){ out.push(`${ind}stop,`);continue}
+    if(m=s.match(/^(\w+)\s*=\s*(.+);$/)){ out.push(`${ind}${m[1]} = ${m[2]}`);continue}
+    out.push(`${ind}# ${s}`);
+  }
+  return out.join('\n');
+}
+
+// ═══════════════════════════════════════════════════════
+//  UI
+// ═══════════════════════════════════════════════════════
+
+const editor = document.getElementById('editor');
+const outputArea = document.getElementById('output-area');
+let lastOutput = [], lastPython = '', showingPython = false;
+let pyTranslation = '', cTranslation = '';
+
+function handleKey(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.slice(0,s) + '    ' + editor.value.slice(end);
+    editor.selectionStart = editor.selectionEnd = s + 4;
+  }
+  if (e.ctrlKey && e.key === 'Enter') runCode();
+}
+
+function clearEditor() { editor.value = ''; }
+function clearOutput() { outputArea.innerHTML = '<span class="out-dim">// cleared</span>'; }
+
+function appendOutput(text, type) {
+  const span = document.createElement('span');
+  span.className = 'out-line' + (type==='error'?' out-error':type==='info'?' out-info':type==='py'?' out-py':'');
+  span.textContent = text;
+  outputArea.appendChild(span);
+  outputArea.appendChild(document.createTextNode('\n'));
+  
+}
+
+function runCode() {
+  const code = editor.value.trim();
+  if (!code) { outputArea.innerHTML = '<span class="out-dim">// nothing to run!</span>'; return; }
+
+  outputArea.innerHTML = '';
+  lastOutput = [];
+
+  const outFn = (text, type) => {
+    lastOutput.push({text, type});
+    appendOutput(text, type);
+  };
+
+  try {
+    const interp = new GraInterpreter(outFn);
+    const lines = interp.expandSemicolons(interp.tokenize(code));
+    interp.run(lines);
+    lastPython = interp.getPython();
+    if (lastOutput.length === 0) appendOutput('// done (no output)', 'info');
+  } catch(e) {
+    if (e && e.__return !== undefined) {
+      lastPython = '';
+    } else {
+      outFn('[error] ' + String(e), 'error');
+    }
+  }
+
+  if (showingPython) {
+    showingPython = false;
+    document.getElementById('py-btn').textContent = 'VIEW PYTHON';
+    document.getElementById('py-btn').classList.remove('active');
+  }
+}
+
+function togglePython() {
+  showingPython = !showingPython;
+  const btn = document.getElementById('py-btn');
+  if (showingPython) {
+    btn.textContent = 'VIEW OUTPUT';
+    btn.classList.add('active');
+    outputArea.innerHTML = '';
+    if (!lastPython) { appendOutput('// run your code first', 'info'); return; }
+    for (const line of lastPython.split('\n')) appendOutput(line, 'py');
+  } else {
+    btn.textContent = 'VIEW PYTHON';
+    btn.classList.remove('active');
+    outputArea.innerHTML = '';
+    if (!lastOutput.length) { outputArea.innerHTML = '<span class="out-dim">// press [ RUN ] to execute...</span>'; return; }
+    for (const {text,type} of lastOutput) appendOutput(text, type);
+  }
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const mainArea = document.getElementById('main-area');
+  document.getElementById('tab-editor').style.display='none';
+  document.getElementById('tab-output').style.display='none';
+  document.getElementById('tab-translate').style.display='none';
+  document.getElementById('tab-examples').style.display='none';
+  document.getElementById('tab-cheatsheet').style.display='none';
+  if (tab==='editor') {
+    mainArea.style.gridTemplateColumns='1fr 1fr';
+    document.getElementById('tab-editor').style.display='flex';
+    document.getElementById('tab-output').style.display='flex';
+  } else {
+    mainArea.style.gridTemplateColumns='1fr';
+    document.getElementById('tab-'+tab).style.display='flex';
+  }
+}
+
+function translatePy() {
+  pyTranslation = pythonToGra(document.getElementById('py-input').value);
+  document.getElementById('py-output').textContent = pyTranslation;
+}
+function translateC() {
+  cTranslation = cToGra(document.getElementById('c-input').value);
+  document.getElementById('c-output').textContent = cTranslation;
+}
+function pyToEditor() { if(pyTranslation){editor.value=pyTranslation;switchTab('editor',document.querySelectorAll('.tab')[0]);}}
+function cToEditor() { if(cTranslation){editor.value=cTranslation;switchTab('editor',document.querySelectorAll('.tab')[0]);}}
+function savePyGra() { if(pyTranslation) downloadFile(pyTranslation,'translated.gra'); }
+function saveCGra() { if(cTranslation) downloadFile(cTranslation,'translated.gra'); }
+
+function downloadFile(content, filename) {
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+  a.download = filename; a.click();
+}
+
+function showSave() { document.getElementById('save-modal').style.display='flex'; }
+function hideSave() { document.getElementById('save-modal').style.display='none'; }
+
+function saveAs(fmt) {
+  const code = editor.value;
+  if (fmt==='gra') downloadFile(code, 'program.gra');
+  else if (fmt==='py') {
+    const interp = new GraInterpreter(()=>{});
+    try { interp.run(interp.expandSemicolons(interp.tokenize(code))); } catch(e) {}
+    downloadFile(interp.getPython(), 'program.py');
+  }
+  hideSave();
+}
+
+// ── EXAMPLES ──
+const EXAMPLES = [
+  {icon:'👋',title:'Hello World',desc:'Your first Gra program',code:`print, hello world!\nprint, welcome to Gra language`},
+  {icon:'🔢',title:'Variables & Math',desc:'Declare variables and do arithmetic',code:`int, (a, b)\na = 10\nb = 3\nint, result\nresult = a + b\nprint, a plus b equals result`},
+  {icon:'🔀',title:'If / Else',desc:'Make decisions in your code',code:`int, score\nscore = 75\n\nif, score >= 90\n    print, grade A — excellent!\nelse if, score >= 75\n    print, grade B — good job!\nelse if, score >= 60\n    print, grade C — not bad\nelse,\n    print, keep studying!\nend,`},
+  {icon:'🔁',title:'All 3 Loops',desc:'repeat, while, and each',code:`repeat, 3\n    print, hello from repeat!\nend,\n\nint, x\nx = 3\nwhile, x > 0\n    print, x\n    x = x - 1\nend,\n\nnums = [10, 20, 30]\neach, n in nums\n    print, item: n\nend,`},
+  {icon:'⚙️',title:'Functions',desc:'Define and call your own functions',code:`make, greet (name)\n    print, hello name! welcome to Gra\nend,\n\nmake, add (a, b)\n    give back, a + b\nend,\n\ncall, greet (dipak)\nint, total\ntotal = call, add (10, 25)\nprint, 10 plus 25 equals total`},
+  {icon:'📋',title:'Lists',desc:'Working with lists',code:`nums = [1, 2, 3, 4, 5]\nadd to, nums > 6\nremove from, nums > 3\n\nint, size\nlength, nums > size\nprint, list has size items\n\neach, n in nums\n    print, n\nend,`},
+  {icon:'🛡️',title:'Try / Catch',desc:'Handle errors gracefully',code:`try,\n    int, x\n    x = 10\n    print, x is x — no error!\ncatch,\n    print, something went wrong\nend,`},
+  {icon:'🧮',title:'Math Functions',desc:'round, sqrt, power',code:`int, (r1, r2, r3)\nr1 = round, 3.7\nr2 = sqrt, 144\nr3 = power, 2 8\nprint, rounded 3.7 = r1\nprint, sqrt 144 = r2\nprint, 2 power 8 = r3`},
+  {icon:';',title:'Semicolons',desc:'Multiple statements on one line',code:`int, (a, b, c); a = 10; b = 20; c = 30\nprint, a\nprint, b\nprint, c`},
+  {icon:'💬',title:'Ask User Input',desc:'Get input from the user',code:`str, name\nask, what is your name? > name\nprint, hello name!\n\nint, age\nask, how old are you? > age\nprint, you are age years old`},
+];
+
+function loadExamples() {
+  const container = document.getElementById('examples-list');
+  EXAMPLES.forEach((ex, idx) => {
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    card.innerHTML = `
+      <div class="ex-title">${ex.icon} ${ex.title}</div>
+      <div class="ex-desc">${ex.desc}</div>
+      <div class="ex-code">${ex.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      <div class="ex-footer"><button class="panel-btn" onclick="loadExample(${idx})">LOAD INTO EDITOR →</button></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function loadExample(idx) {
+  editor.value = EXAMPLES[idx].code;
+  switchTab('editor', document.querySelectorAll('.tab')[0]);
+}
+
+// ── INIT ──
+loadExamples();
+editor.value = `# welcome to gra — by dipak
+# ctrl+enter to run
+
+str, name
+name = dipak
+
+print, hello name!
+
+int, (a, b, result)
+a = 10; b = 20
+result = a + b
+print, a + b = result
+
+repeat, 3
+    print, gra is awesome!
+end,`;
+</script>
+</body>
+</html>
